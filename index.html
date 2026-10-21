@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Pembicara - Event Workshop</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #1f3b64;
+            color: white;
+            padding: 18px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #1f3b64;
+            font-size: 28px;
+        }
+
+        .header p {
+            margin-top: 7px;
+            color: #777;
+        }
+
+        /* Button */
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #1f4e79;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #163957;
+        }
+
+        .btn-warning {
+            background-color: #f0ad4e;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Alert */
+        .alert {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        /* Table */
+        .table-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #1f3b64;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action form {
+            display: inline;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            color: #777;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .container {
+                width: 95%;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            th,
+            td {
+                font-size: 13px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+
+    <nav class="navbar">
+
+        <h2>Event & Workshop</h2>
+
+        <div>
+            <a href="{{ route('speakers.index') }}">
+                Pembicara
+            </a>
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+        <!-- Header -->
+        <div class="header">
+
+            <div>
+                <h1>Data Pembicara / Speaker</h1>
+
+                <p>
+                    Kelola data narasumber dan pembicara event.
+                </p>
+            </div>
+
+            <a href="{{ route('speakers.create') }}"
+               class="btn btn-primary">
+
+                + Tambah Pembicara
+
+            </a>
+
+        </div>
+
+
+        <!-- Pesan berhasil -->
+        @if(session('success'))
+
+            <div class="alert">
+                {{ session('success') }}
+            </div>
+
+        @endif
+
+
+        <!-- Table -->
+        <div class="table-card">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>Keahlian</th>
+                        <th>Institusi</th>
+                        <th>Email</th>
+                        <th>Aksi</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @forelse($speakers as $speaker)
+
+                        <tr>
+
+                            <!-- Nomor -->
+                            <td>
+                                {{ $loop->iteration }}
+                            </td>
+
+
+                            <!-- Nama -->
+                            <td>
+                                <strong>
+                                    {{ $speaker->nama }}
+                                </strong>
+                            </td>
+
+
+                            <!-- Keahlian -->
+                            <td>
+                                {{ $speaker->keahlian }}
+                            </td>
+
+
+                            <!-- Institusi -->
+                            <td>
+                                {{ $speaker->institusi ?? '-' }}
+                            </td>
+
+
+                            <!-- Email -->
+                            <td>
+                                {{ $speaker->email ?? '-' }}
+                            </td>
+
+
+                            <!-- Aksi -->
+                            <td>
+
+                                <div class="action">
+
+                                    <!-- Detail -->
+                                    <a
+                                        href="{{ route('speakers.show', $speaker) }}"
+                                        class="btn btn-primary"
+                                    >
+                                        Detail
+                                    </a>
+
+
+                                    <!-- Edit -->
+                                    <a
+                                        href="{{ route('speakers.edit', $speaker) }}"
+                                        class="btn btn-warning"
+                                    >
+                                        Edit
+                                    </a>
+
+
+                                    <!-- Hapus -->
+                                    <form
+                                        action="{{ route('speakers.destroy', $speaker) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus data ini?')"
+                                    >
+
+                                        @csrf
+
+                                        @method('DELETE')
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-danger"
+                                        >
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                    @empty
+
+
+                        <tr>
+
+                            <td
+                                colspan="6"
+                                style="text-align: center; padding: 30px;"
+                            >
+
+                                Belum ada data pembicara.
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        
+
+    </footer>
+
+</body>
+
+</html>
