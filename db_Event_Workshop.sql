@@ -3,3 +3,41 @@ CREATE DATABASE IF NOT EXISTS event_workshop
   COLLATE utf8mb4_general_ci;
 
 USE event_workshop;
+
+CREATE TABLE IF NOT EXISTS events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  judul_event VARCHAR(150) NOT NULL,
+  deskripsi TEXT,
+  kategori ENUM('Teknologi','Bisnis') NOT NULL,
+  silabus TEXT,
+  durasi_menit INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS speakers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  keahlian VARCHAR(150) NOT NULL,
+  institusi VARCHAR(150) NOT NULL,
+  portofolio VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tickets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipe_tiket ENUM('Early Bird','VIP','Regular') NOT NULL,
+  harga DECIMAL(12,2) NOT NULL,
+  kuota INT NOT NULL,
+  benefit TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS peserta (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  kampus VARCHAR(150) NOT NULL,
+  prodi VARCHAR(100) NOT NULL,
+  kontak VARCHAR(20) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
