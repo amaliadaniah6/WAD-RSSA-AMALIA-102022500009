@@ -64,7 +64,9 @@ if (empty($error)) {
       </table>
     <?php endif; ?>
 
-    <a href="form.html" class="btn">&larr; Kembali ke Form</a>
+    <div class="aksi-form kanan">
+      <a href="index.php" class="btn">Selesai</a>
+    </div>
   </div>
 </body>
 </html>

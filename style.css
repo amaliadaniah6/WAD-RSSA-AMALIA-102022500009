@@ -89,3 +89,19 @@ table.detail th { width: 35%; }
   table { font-size: 13px; }
   th, td { padding: 6px; }
 }
+
+.aksi-form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+.aksi-form.kanan { justify-content: flex-end; }
+.aksi-form .btn,
+.aksi-form button { margin-top: 0; }
+
+.aksi {
+  display: flex;
+  gap: 8px;
+}
+.aksi .btn { margin-top: 0; }

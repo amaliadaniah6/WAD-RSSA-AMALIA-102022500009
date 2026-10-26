@@ -20,8 +20,6 @@ $hasil = mysqli_query($koneksi, "SELECT * FROM events ORDER BY id DESC");
   <div class="container">
     <h1>Modul Master Event</h1>
     <p class="sub">Kelola data event &amp; workshop</p>
-    <a href="tambah.php" class="btn">+ Tambah Event</a>
-    <a href="../index.php" class="btn">Kembali ke Menu</a>
 
     <table class="tbl">
       <tr>
@@ -45,6 +43,8 @@ $hasil = mysqli_query($koneksi, "SELECT * FROM events ORDER BY id DESC");
       </tr>
       <?php endwhile; ?>
     </table>
+    <a href="tambah.php" class="btn">Tambah Event</a>
+    <a href="../index.php" class="btn">Menu Utama</a>
   </div>
 </body>
 </html>

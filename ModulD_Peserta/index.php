@@ -24,13 +24,18 @@ $data = mysqli_query($koneksi, "SELECT * FROM peserta ORDER BY id DESC");
         <td><?= htmlspecialchars($p['kontak']) ?></td>
         <td><?= htmlspecialchars($p['email']) ?></td>
         <td>
-          <a href="edit.php?id=<?= $p['id'] ?>" class="btn btn-kecil">Edit</a>
-          <a href="hapus.php?id=<?= $p['id'] ?>" class="btn btn-kecil btn-hapus" onclick="return confirm('Yakin hapus?')">Hapus</a>
+          <div class="aksi">
+            <a href="edit.php?id=<?= $p['id'] ?>" class="btn btn-kecil">Edit</a>
+            <a href="hapus.php?id=<?= $p['id'] ?>" class="btn btn-kecil btn-hapus" onclick="return confirm('Yakin hapus?')">Hapus</a>
+          </div>
         </td>
       </tr>
       <?php endforeach; ?>
     </table>
-    <a href="form.html" class="btn">+ Tambah Peserta</a>
+    <div class="aksi-form">
+      <a href="../index.php" class="btn">Menu Utama</a>
+      <a href="form.html" class="btn">Tambah Peserta</a>
+    </div>
   </div>
 </body>
 </html>

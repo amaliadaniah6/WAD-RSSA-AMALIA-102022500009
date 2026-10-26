@@ -34,7 +34,7 @@ $data = mysqli_query($koneksi, "SELECT * FROM speakers ORDER BY id DESC");
       </tr>
       <?php endforeach; ?>
     </table>
-    <a href="tambah.php" class="btn">+ Tambah Speaker</a>
+    <a href="tambah.php" class="btn">Tambah Speaker</a>
     <a href="../index.php" class="btn">Menu Utama</a>
   </div>
 </body>

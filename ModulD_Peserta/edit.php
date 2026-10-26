@@ -79,8 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <label>Email Aktif</label>
       <input type="email" name="email" value="<?= htmlspecialchars($p['email']) ?>" required>
 
-      <button type="submit">Simpan</button>
+      <div class="aksi-form">
       <a href="index.php" class="btn">Batal</a>
+      <button type="submit">Simpan</button>
+    </div>
     </form>
   </div>
 </body>
