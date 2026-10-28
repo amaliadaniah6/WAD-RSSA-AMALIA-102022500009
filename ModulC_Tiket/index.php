@@ -152,22 +152,21 @@ if ($cari !== "") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modul C - Tiket & Kategori</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
 <div class="container">
 
-    <header class="header">
-        <div>
-            <p class="label">EVENT WORKSHOP</p>
-            <h1>Manajemen Tiket</h1>
-            <p>Kelola jenis tiket, harga, kuota, dan benefit event.</p>
+    <div class="container lebar">
+
+    <h1>Manajemen Tiket</h1>
+    <p class="sub">Kelola jenis tiket, harga, kuota, dan benefit event.</p>
         </div>
     </header>
 
     <?php if ($pesan !== ""): ?>
-        <div class="alert"><?= h($pesan) ?></div>
+        <div class="alert <?= $status === "" ? "error" : "success" ?>"><?= h($pesan) ?></div>
     <?php endif; ?>
 
     <section class="card">
@@ -230,12 +229,12 @@ if ($cari !== "") {
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn-primary">
-                    <?= $editData ? "Simpan Perubahan" : "Tambah Tiket" ?>
+                <button type="submit" class="btn">
+                    <?= $editData ? "Simpan" : "Tambah Tiket" ?>
                 </button>
 
                 <?php if ($editData): ?>
-                    <a href="index.php" class="btn-secondary">Batal</a>
+                    <a href="index.php" class="btn">Batal</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -253,10 +252,10 @@ if ($cari !== "") {
                        placeholder="Cari jenis tiket atau benefit"
                        value="<?= h($cari) ?>">
 
-                <button type="submit" class="btn-primary">Cari</button>
+                <button type="submit" class="btn">Cari</button>
 
                 <?php if ($cari !== ""): ?>
-                    <a href="index.php" class="btn-secondary">Reset</a>
+                    <a href="index.php" class="btn">Reset</a>
                 <?php endif; ?>
             </form>
         </div>
@@ -296,22 +295,15 @@ if ($cari !== "") {
                             </td>
                             <td><?= nl2br(h($row["benefit"] ?? "")) ?></td>
                             <td>
-                                <div class="action-buttons">
-                                    <a class="btn-edit"
-                                       href="index.php?edit=<?= (int)$row["id"] ?>">
-                                        Edit
-                                    </a>
+                                <div class="aksi">
+                                    <a class="btn btn-kecil"
+                                    href="index.php?edit=<?= (int)$row["id"] ?>">Edit</a>
 
                                     <form method="POST" action="index.php"
-                                          onsubmit="return confirm('Yakin ingin menghapus tiket ini?')">
-                                        <input type="hidden" name="aksi"
-                                               value="hapus">
-                                        <input type="hidden" name="id"
-                                               value="<?= (int)$row["id"] ?>">
-
-                                        <button type="submit" class="btn-delete">
-                                            Hapus
-                                        </button>
+                                        onsubmit="return confirm('Yakin ingin menghapus tiket ini?')">
+                                        <input type="hidden" name="aksi" value="hapus">
+                                        <input type="hidden" name="id" value="<?= (int)$row["id"] ?>">
+                                        <button type="submit" class="btn-kecil btn-hapus">Hapus</button>
                                     </form>
                                 </div>
                             </td>
@@ -329,7 +321,10 @@ if ($cari !== "") {
             </table>
         </div>
     </section>
-
+        <div class="aksi-form">
+            <span></span>
+            <a href="../index.php" class="btn">Halaman Utama</a>
+        </div>
     <footer>
         Modul C - Tiket & Kategori | Sistem Pengelolaan Event & Workshop
     </footer>

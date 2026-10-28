@@ -105,3 +105,14 @@ table.detail th { width: 35%; }
   gap: 8px;
 }
 .aksi .btn { margin-top: 0; }
+
+.card { margin-top: 24px; padding-top: 8px; border-top: 1px solid #eee; }
+.table-heading { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.search-form { display: flex; gap: 8px; align-items: center; }
+.search-form input { width: auto; min-width: 220px; margin: 0; }
+.search-form .btn, .search-form button { margin-top: 0; }
+.form-actions { display: flex; gap: 8px; align-items: center; }
+.table-wrapper { overflow-x: auto; }
+.ticket-name { font-weight: bold; }
+.empty { text-align: center; color: #777; }
+footer { text-align: center; margin-top: 30px; color: #777; font-size: 14px; }
