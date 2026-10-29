@@ -1,6 +1,5 @@
-
 <?php
-require_once "koneksi.php";
+require '../koneksi.php';
 
 $pesan = "";
 $editData = null;
@@ -38,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($aksi === "simpan") {
                 $stmt = mysqli_prepare(
-                    $conn,
+                    $koneksi,
                     "INSERT INTO tickets
                     (tipe_tiket, harga, kuota, benefit)
                     VALUES (?, ?, ?, ?)"
@@ -49,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
             } else {
                 $stmt = mysqli_prepare(
-                    $conn,
+                    $koneksi,
                     "UPDATE tickets
                     SET tipe_tiket = ?, harga = ?, kuota = ?, benefit = ?
                     WHERE id = ?"
@@ -78,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $id = (int)($_POST["id"] ?? 0);
 
         $stmt = mysqli_prepare(
-            $conn,
+            $koneksi,
             "DELETE FROM tickets WHERE id = ?"
         );
         mysqli_stmt_bind_param($stmt, "i", $id);
@@ -110,7 +109,7 @@ if (isset($_GET["edit"])) {
     $idEdit = (int)$_GET["edit"];
 
     $stmt = mysqli_prepare(
-        $conn,
+        $koneksi,
         "SELECT * FROM tickets WHERE id = ?"
     );
     mysqli_stmt_bind_param($stmt, "i", $idEdit);
@@ -129,7 +128,7 @@ if ($cari !== "") {
     $keyword = "%" . $cari . "%";
 
     $stmt = mysqli_prepare(
-        $conn,
+        $koneksi,
         "SELECT * FROM tickets
          WHERE tipe_tiket LIKE ? OR benefit LIKE ?
          ORDER BY id DESC"
@@ -140,7 +139,7 @@ if ($cari !== "") {
     $result = mysqli_stmt_get_result($stmt);
 } else {
     $result = mysqli_query(
-        $conn,
+        $koneksi,
         "SELECT * FROM tickets ORDER BY id DESC"
     );
 }
@@ -153,178 +152,170 @@ if ($cari !== "") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modul C - Tiket & Kategori</title>
     <link rel="stylesheet" href="../style.css">
+    <style>
+        /* Container diperbesar */
+        .container.lebar { width: 95%; max-width: 1300px; }
+
+        /* Layout form */
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px; border: 1px solid #ddd; border-radius: 6px; font: inherit; width: 100%; box-sizing: border-box;
+        }
+        .table-heading { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+        .search-form { display: flex; gap: 6px; align-items: center; }
+        .search-form input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font: inherit; }
+        .table-wrapper { overflow-x: auto; margin-top: 12px; }
+        .form-actions { display: flex; gap: 6px; }
+        .empty { text-align: center; }
+        .aksi-sel form { display: inline; }
+    </style>
 </head>
 <body>
 
-<div class="container">
-
-    <div class="container lebar">
+<div class="container lebar">
 
     <h1>Manajemen Tiket</h1>
     <p class="sub">Kelola jenis tiket, harga, kuota, dan benefit event.</p>
-        </div>
-    </header>
 
     <?php if ($pesan !== ""): ?>
         <div class="alert <?= $status === "" ? "error" : "success" ?>"><?= h($pesan) ?></div>
     <?php endif; ?>
 
-    <section class="card">
-        <h2><?= $editData ? "Edit Tiket" : "Tambah Tiket" ?></h2>
+    <h2><?= $editData ? "Edit Tiket" : "Tambah Tiket" ?></h2>
 
-        <form action="index.php" method="POST">
-            <input type="hidden" name="aksi"
-                   value="<?= $editData ? "ubah" : "simpan" ?>">
+    <form action="index.php" method="POST">
+        <input type="hidden" name="aksi"
+               value="<?= $editData ? "ubah" : "simpan" ?>">
+
+        <?php if ($editData): ?>
+            <input type="hidden" name="id"
+                   value="<?= (int)$editData["id"] ?>">
+        <?php endif; ?>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="tipe_tiket">Jenis Tiket</label>
+                <select id="tipe_tiket" name="tipe_tiket" required>
+                    <option value="">-- Pilih jenis tiket --</option>
+
+                    <?php
+                    $pilihan = ["Early Bird", "Regular", "VIP"];
+
+                    foreach ($pilihan as $jenis):
+                        $selected = (
+                            ($editData["tipe_tiket"] ?? "") === $jenis
+                        ) ? "selected" : "";
+                    ?>
+                        <option value="<?= h($jenis) ?>" <?= $selected ?>>
+                            <?= h($jenis) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="harga">Harga Tiket (Rp)</label>
+                <input type="number" id="harga" name="harga"
+                       min="0" step="1" required
+                       placeholder="Contoh: 250000"
+                       value="<?= h($editData["harga"] ?? "") ?>">
+            </div>
+
+            <div class="form-group">
+                <label for="kuota">Kuota Tiket</label>
+                <input type="number" id="kuota" name="kuota"
+                       min="0" step="1" required
+                       placeholder="Contoh: 100"
+                       value="<?= h($editData["kuota"] ?? "") ?>">
+            </div>
+
+            <div class="form-group">
+                <label for="benefit">Benefit Tiket</label>
+                <textarea id="benefit" name="benefit"
+                          placeholder="Contoh: Sertifikat, snack, merchandise"
+                          required><?= h($editData["benefit"] ?? "") ?></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">
+                <?= $editData ? "Simpan" : "Tambah Tiket" ?>
+            </button>
 
             <?php if ($editData): ?>
-                <input type="hidden" name="id"
-                       value="<?= (int)$editData["id"] ?>">
+                <a href="index.php" class="btn">Batal</a>
             <?php endif; ?>
+        </div>
+    </form>
 
-            <div class="form-grid">
-
-                <div class="form-group">
-                    <label for="tipe_tiket">Jenis Tiket</label>
-                    <select id="tipe_tiket" name="tipe_tiket" required>
-                        <option value="">-- Pilih jenis tiket --</option>
-
-                        <?php
-                        $pilihan = ["Early Bird", "Regular", "VIP"];
-
-                        foreach ($pilihan as $jenis):
-                            $selected = (
-                                ($editData["tipe_tiket"] ?? "") === $jenis
-                            ) ? "selected" : "";
-                        ?>
-                            <option value="<?= h($jenis) ?>" <?= $selected ?>>
-                                <?= h($jenis) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="harga">Harga Tiket (Rp)</label>
-                    <input type="number" id="harga" name="harga"
-                            min="0" step="1" required
-                            placeholder="Contoh: 250000"
-                            value="<?= h($editData["harga"] ?? "") ?>">
-                </div>
-
-                <div class="form-group">
-                    <label for="kuota">Kuota Tiket</label>
-                    <input type="number" id="kuota" name="kuota"
-                           min="0" step="1" required
-                           placeholder="Contoh: 100"
-                           value="<?= h($editData["kuota"] ?? "") ?>">
-                </div>
-
-                <div class="form-group">
-                    <label for="benefit">Benefit Tiket</label>
-                    <textarea id="benefit" name="benefit"
-                              placeholder="Contoh: Sertifikat, snack, merchandise"
-                              required><?= h($editData["benefit"] ?? "") ?></textarea>
-                </div>
-
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="btn">
-                    <?= $editData ? "Simpan" : "Tambah Tiket" ?>
-                </button>
-
-                <?php if ($editData): ?>
-                    <a href="index.php" class="btn">Batal</a>
-                <?php endif; ?>
-            </div>
-        </form>
-    </section>
-
-    <section class="card">
-        <div class="table-heading">
-            <div>
-                <h2>Daftar Tiket</h2>
-                <p>Daftar kategori tiket yang tersimpan di database.</p>
-            </div>
-
-            <form method="GET" action="index.php" class="search-form">
-                <input type="text" name="cari"
-                       placeholder="Cari jenis tiket atau benefit"
-                       value="<?= h($cari) ?>">
-
-                <button type="submit" class="btn">Cari</button>
-
-                <?php if ($cari !== ""): ?>
-                    <a href="index.php" class="btn">Reset</a>
-                <?php endif; ?>
-            </form>
+    <div class="table-heading">
+        <div>
+            <h2>Daftar Tiket</h2>
+            <p>Daftar kategori tiket yang tersimpan di database.</p>
         </div>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
+        <form method="GET" action="index.php" class="search-form">
+            <input type="text" name="cari"
+                   placeholder="Cari jenis tiket atau benefit"
+                   value="<?= h($cari) ?>">
+
+            <button type="submit" class="btn">Cari</button>
+
+            <?php if ($cari !== ""): ?>
+                <a href="index.php" class="btn">Reset</a>
+            <?php endif; ?>
+        </form>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <tr>
+                <th>No</th>
+                <th>Jenis Tiket</th>
+                <th>Harga</th>
+                <th>Kuota</th>
+                <th>Benefit</th>
+                <th>Aksi</th>
+            </tr>
+
+            <?php if (mysqli_num_rows($result) > 0): ?>
+                <?php $no = 1; ?>
+
+                <?php while ($row = mysqli_fetch_assoc($result)): ?>
                     <tr>
-                        <th>No.</th>
-                        <th>Jenis Tiket</th>
-                        <th>Harga</th>
-                        <th>Kuota</th>
-                        <th>Benefit</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+                        <td><?= $no++ ?></td>
+                        <td><strong><?= h($row["tipe_tiket"]) ?></strong></td>
+                        <td>Rp <?= number_format((float)$row["harga"], 0, ",", ".") ?></td>
+                        <td><?= number_format((int)$row["kuota"], 0, ",", ".") ?></td>
+                        <td><?= nl2br(h($row["benefit"] ?? "")) ?></td>
+                        <td class="aksi-sel">
+                            <a href="index.php?edit=<?= (int)$row["id"] ?>"
+                               class="btn btn-kecil">Edit</a>
 
-                <tbody>
-                <?php if (mysqli_num_rows($result) > 0): ?>
-                    <?php $no = 1; ?>
-
-                    <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                        <tr>
-                            <td><?= $no++ ?></td>
-                            <td>
-                                <span class="ticket-name">
-                                    <?= h($row["tipe_tiket"]) ?>
-                                </span>
-                            </td>
-                            <td>
-                                Rp <?= number_format(
-                                    (float)$row["harga"], 0, ",", "."
-                                ) ?>
-                            </td>
-                            <td>
-                                <?= number_format((int)$row["kuota"], 0, ",", ".") ?>
-                            </td>
-                            <td><?= nl2br(h($row["benefit"] ?? "")) ?></td>
-                            <td>
-                                <div class="aksi">
-                                    <a class="btn btn-kecil"
-                                    href="index.php?edit=<?= (int)$row["id"] ?>">Edit</a>
-
-                                    <form method="POST" action="index.php"
-                                        onsubmit="return confirm('Yakin ingin menghapus tiket ini?')">
-                                        <input type="hidden" name="aksi" value="hapus">
-                                        <input type="hidden" name="id" value="<?= (int)$row["id"] ?>">
-                                        <button type="submit" class="btn-kecil btn-hapus">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endwhile; ?>
-
-                <?php else: ?>
-                    <tr>
-                        <td colspan="6" class="empty">
-                            Belum ada data tiket.
+                            <form method="POST" action="index.php"
+                                  onsubmit="return confirm('Yakin ingin menghapus tiket ini?')">
+                                <input type="hidden" name="aksi" value="hapus">
+                                <input type="hidden" name="id" value="<?= (int)$row["id"] ?>">
+                                <button type="submit" class="btn btn-kecil btn-hapus">Hapus</button>
+                            </form>
                         </td>
                     </tr>
-                <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
-        <div class="aksi-form">
-            <span></span>
-            <a href="../index.php" class="btn">Halaman Utama</a>
-        </div>
+                <?php endwhile; ?>
+
+            <?php else: ?>
+                <tr>
+                    <td colspan="6" class="empty">Belum ada data tiket.</td>
+                </tr>
+            <?php endif; ?>
+        </table>
+    </div>
+
+    <a href="../index.php" class="btn">Menu Utama</a>
+
     <footer>
         Modul C - Tiket & Kategori | Sistem Pengelolaan Event & Workshop
     </footer>
